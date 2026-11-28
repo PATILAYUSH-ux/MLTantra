@@ -4,7 +4,13 @@
     "backend": {
       "root": ".",
       "framework": "fastapi",
-      "entrypoint": "api:app"
+      "entrypoint": "api:app",
+      "installCommand": "pip install -r backend-requirements.txt",
+      "functions": {
+        "api.py": {
+          "excludeFiles": "{tests/**,__tests__/**,**/*.test.py,**/test_*.py,frontend/**,demo_*.csv,app.py,README.md,Dockerfile,.streamlit/**}"
+        }
+      }
     },
     "frontend": {
       "root": "frontend/",
