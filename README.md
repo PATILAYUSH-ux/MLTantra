@@ -64,18 +64,37 @@ docker run --rm -p 127.0.0.1:8501:8501 mltantra
 ```
 This deploys the Studio locally, not a public service. Production hosting needs access controls, resource limits, secrets management and an approved deployment target.
 
-## 8. Architecture and task map
+## 8. Vercel deployment
+The Vercel app uses a Next.js frontend in `frontend/` and a private FastAPI service from `api.py`. The root `vercel.json` connects them through a service binding; the browser talks to FastAPI through a same-origin frontend proxy.
+
+Import this GitHub repository into Vercel and deploy from the repository root. Keep the checked-in Services configuration; do not override the frontend root directory. The Vercel account must support Vercel Services for a Next.js frontend and Python backend in one project.
+
+For local development, start FastAPI in one terminal:
+```powershell
+.\.venv\Scripts\python.exe -m uvicorn api:app --host 127.0.0.1 --port 8000
+```
+Then start Next.js in another:
+```powershell
+cd frontend
+$env:BACKEND_URL="http://127.0.0.1:8000"
+npm.cmd install
+npm.cmd run dev
+```
+Open http://localhost:3000. The Vercel edition accepts CSV files up to 4 MB, 10,000 rows, and 50 columns. Batch prediction re-runs the workflow on the uploaded training CSV rather than persisting or accepting serialized model files. Do not upload sensitive or confidential data to the public app.
+
+## 9. Architecture and task map
 - app.py — Streamlit data upload, configuration and results
+- frontend/ — Next.js interface for Vercel
 - pipeline.py — sequential specialist task execution and state; actual Python ML operations
 - agents/roles.py — 23 roles and system prompt generator
 - agents/advisor.py — optional LLM specialist calls
 - inference.py — reusable batch prediction and schema checks
-- api.py — local FastAPI service
-- tests/test_pipeline.py — classification, regression and forecasting smoke tests
+- api.py — FastAPI service for local inference and Vercel workflows
+- tests/ — pipeline and Vercel API tests
 
 Task order: orchestrator > business > ingestion > quality > EDA > problem > cleaning > splitting > features > strategy > training > tuning > evaluation > selection > explainability > governance > prediction > MLOps > API > UI > QA > monitoring > documentation.
 
 The stages use one Python coordinator rather than 23 independent autonomous LLM workers. Some stages (governance, monitoring, deployment, documentation) report evidence or provide a template and require operator action. Optional LLM specialists advise but never execute generated code. This is a bounded MVP, not a full production AutoML system. Next iterations can use LangGraph for persistent state, routing and controlled retries and add MLflow, Optuna, group-aware splits, rolling seasonal baselines, fairness checks and live monitoring.
 
-## 9. Tests
+## 10. Tests
 From the project folder, run the interpreter's `-m pytest -q` command. All demo data is synthetic. Real data may contain leakage, duplicate entities, imbalanced classes, irregular timelines or sensitive information. Exclude inappropriate features, verify split suitability and never rely on the scores alone. Random splits are for independent rows only. For time-dependent or grouped supervised records, use a different validation implementation before training. No universal minimum quality threshold or automatic production approval is implemented. Do not use this starter to make high-stakes individual decisions.
