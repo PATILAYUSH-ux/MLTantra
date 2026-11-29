@@ -65,7 +65,7 @@ docker run --rm -p 127.0.0.1:8501:8501 mltantra
 This deploys the Studio locally, not a public service. Production hosting needs access controls, resource limits, secrets management and an approved deployment target.
 
 ## 8. Vercel deployment
-The Vercel app uses a Next.js frontend in `frontend/` and a private FastAPI service from `api.py`. The root `vercel.json` connects them through a service binding; the browser talks to FastAPI through a same-origin frontend proxy.
+The Vercel app uses a Next.js frontend in `frontend/` and a FastAPI service at `api.py`. The service installs the isolated `backend-requirements.txt` dependency set, while Streamlit continues to use the root requirements. The root `vercel.json` connects the services through a binding; the browser talks to FastAPI through a same-origin frontend proxy.
 
 Import this GitHub repository into Vercel and deploy from the repository root. Keep the checked-in Services configuration; do not override the frontend root directory. The Vercel account must support Vercel Services for a Next.js frontend and Python backend in one project.
 
@@ -89,7 +89,8 @@ Open http://localhost:3000. The Vercel edition accepts CSV files up to 4 MB, 10,
 - agents/roles.py — 23 roles and system prompt generator
 - agents/advisor.py — optional LLM specialist calls
 - inference.py — reusable batch prediction and schema checks
-- api.py — FastAPI service for local inference and Vercel workflows
+- api.py — local inference and Vercel workflow entrypoint
+- backend-requirements.txt — isolated FastAPI and machine-learning runtime dependencies
 - tests/ — pipeline and Vercel API tests
 
 Task order: orchestrator > business > ingestion > quality > EDA > problem > cleaning > splitting > features > strategy > training > tuning > evaluation > selection > explainability > governance > prediction > MLOps > API > UI > QA > monitoring > documentation.
